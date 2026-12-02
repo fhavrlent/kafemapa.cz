@@ -25,6 +25,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          cache: npm
+      # Build kreslí obrázky náhledu přes @resvg/resvg-js.
+      - run: npm ci
       - run: npm test
       - run: npm run data
         env:

@@ -438,3 +438,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 
 /* potvrzení po zkopírování odkazu */
 .btn.done { border-color: var(--open); color: var(--open); }
+.share-msg { margin: -8px 0 16px; font-size: 13.5px; color: var(--open); overflow-wrap: anywhere; }
+.share-msg:empty { margin: 0; }
+.share-msg.failed { color: var(--ink-2); }

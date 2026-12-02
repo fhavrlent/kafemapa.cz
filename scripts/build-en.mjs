@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { parseHours, formatWeek, humanizeHours } from '../assets/hours.js';
 import { cafePath, cityNameIn } from '../assets/slug.js';
 import { head, foot, esc, breadcrumbLd, MIN_CAFES, cityEnSlug, townBar, nearTown } from './build-pages.mjs';
+import { cityOgPath } from './build-og.mjs';
 
 const F = { WIFI: 1, OUTDOOR: 2, WHEELCHAIR: 4, VEGAN: 8, CHAIN: 16, VEGETARIAN: 32, WHEELCHAIR_LIMITED: 64, CARD: 128 };
 const num = (n) => n.toLocaleString('en-GB');
@@ -91,6 +92,7 @@ function townPage(p, ctx) {
       description: `${num(n)} cafés, coffee roasters and coffee shops in ${name}, Czechia. Opening hours, outdoor seating, Wi‑Fi and a map. What is open right now?`,
       path,
       alternates: { cs: `/kavarny/${city.slug}/`, en: path },
+      image: cityOgPath(city, 'en'),
       jsonLd: breadcrumbLd([['Kafemapa', '/en/'], ['Cafés by town', '/en/cities/'], [name, path]]),
     }) +
     `

@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPages, assignCitySlugs } from './build-pages.mjs';
 import { buildCafes } from './build-cafes.mjs';
+import { buildOg } from './build-og.mjs';
 import { buildChanges } from './build-changes.mjs';
 import { buildEn } from './build-en.mjs';
 import { buildEnMap } from './build-en-map.mjs';
@@ -43,8 +44,10 @@ if (!key) {
 await writeFile(join(OUT, 'assets', 'config.js'), `export const MAPY_API_KEY = ${JSON.stringify(key)};\n`);
 
 const data = JSON.parse(await readFile(join(ROOT, 'data', 'cafes.json'), 'utf8'));
-assignCitySlugs(data);
+const towns = assignCitySlugs(data);
 const cafes = await buildCafes(OUT, data);
+// Obrázky náhledu odkazu pro stránky kaváren a měst (og:image); check-links ověří, že existují.
+const nOg = await buildOg(OUT, { cafes: cafes.pages, towns, all: data.cafes });
 const reportUrls = await buildReport(ROOT, OUT, data);
 const changeUrls = await buildChanges(ROOT, OUT, data);
 const enUrls = [...(await buildEnMap(ROOT, OUT)), ...(await buildEn(OUT, data)), ...cafes.enUrls];
@@ -114,4 +117,4 @@ await writeFile(
   }) + '\n'
 );
 
-console.log(`Sestaveno do _site/, odkazy v pořádku (${nLinks.toLocaleString('cs-CZ')}), ${nPages} stránek měst, ${cafes.urls.length} stránek kaváren, ${enUrls.length} anglických stránek (${key ? 's klíčem Mapy.com' : 'BEZ klíče Mapy.com, použijí se dlaždice OSM'})`);
+console.log(`Sestaveno do _site/, odkazy v pořádku (${nLinks.toLocaleString('cs-CZ')}), ${nPages} stránek měst, ${cafes.urls.length} stránek kaváren, ${enUrls.length} anglických stránek, ${nOg} obrázků náhledu (${key ? 's klíčem Mapy.com' : 'BEZ klíče Mapy.com, použijí se dlaždice OSM'})`);

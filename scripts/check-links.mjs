@@ -6,7 +6,8 @@ import { readFile, readdir, access } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const SITE = 'https://kafemapa.cz';
-const ATTR = /\s(?:href|src)="([^"]+)"/g;
+// Včetně obrázku náhledu (og:image), ať stránka neodkazuje na obrázek, který se nevykreslil.
+const ATTR = /\s(?:href|src)="([^"]+)"|<meta property="og:image" content="([^"]+)"/g;
 // Cesty, které neobsluhují soubory v _site (Cloudflare je přidává sám).
 const IGNORE = [/^\/cdn-cgi\//];
 
@@ -27,8 +28,8 @@ export async function checkLinks(outDir) {
   for (const entry of await readdir(outDir, { recursive: true })) {
     if (!entry.endsWith('.html')) continue;
     const html = await readFile(join(outDir, entry), 'utf8');
-    for (const [, raw] of html.matchAll(ATTR)) {
-      let url = raw.replace(/&amp;/g, '&');
+    for (const [, attr, og] of html.matchAll(ATTR)) {
+      let url = (attr ?? og).replace(/&amp;/g, '&');
       if (url.startsWith(SITE + '/')) url = url.slice(SITE.length);
       if (!url.startsWith('/') || url.startsWith('//') || IGNORE.some((re) => re.test(url))) continue;
       const path = decodeURI(url.split(/[?#]/)[0]) || '/';

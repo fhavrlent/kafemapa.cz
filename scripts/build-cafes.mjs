@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { parseHours, formatWeek, humanizeHours } from '../assets/hours.js';
 import { cafePath, cityNameIn, mapySearchUrl } from '../assets/slug.js';
 import { head, foot, esc, breadcrumbLd, SITE, cityEnSlug } from './build-pages.mjs';
+import { cafeOgPath } from './build-og.mjs';
 
 const F = { WIFI: 1, OUTDOOR: 2, WHEELCHAIR: 4, VEGAN: 8, CHAIN: 16, VEGETARIAN: 32, WHEELCHAIR_LIMITED: 64, CARD: 128 };
 const NEARBY = 6;
@@ -168,7 +169,7 @@ function cafePage(c, ctx, lang = 'cs') {
   }
 
   return (
-    head({ lang, title, description, path, jsonLd: [breadcrumbLd(crumbs), business], alternates: { cs: cafePath(c, city?.n, 'cs'), en: cafePath(c, city?.n, 'en') } }) +
+    head({ lang, title, description, path, image: cafeOgPath(c), jsonLd: [breadcrumbLd(crumbs), business], alternates: { cs: cafePath(c, city?.n, 'cs'), en: cafePath(c, city?.n, 'en') } }) +
     `
   <main class="page-main cafe-page">
     <nav class="crumbs" aria-label="${L.crumbs}">${crumbs
@@ -260,6 +261,7 @@ export async function buildCafes(outDir, data) {
     }
   }
   return {
+    pages,
     urls: pages.map((p) => p.path),
     enUrls,
     pathById: new Map(pages.map((p) => [p.c.i, p.path])),

@@ -369,6 +369,7 @@ function renderDetail(c) {
   if (c.ig) actions.push(`<a class="btn" href="${esc(c.ig)}" target="_blank" rel="noopener">${icon('insta')}Instagram</a>`);
   if (c.fb) actions.push(`<a class="btn" href="${esc(c.fb)}" target="_blank" rel="noopener">${icon('fb')}Facebook</a>`);
   actions.push(`<button class="btn" id="btnShare" aria-live="polite">${icon('share')}${t.share}</button>`);
+  actions.push(`<button type="button" class="btn" id="btnStory">${icon('image')}${t.storyImage}</button>`);
 
   $('#detail').innerHTML = `
     <button class="link-btn back" id="btnBack">${icon('back')}${t.back}</button>
@@ -377,6 +378,7 @@ function renderDetail(c) {
     ${addr ? `<p class="addr">${icon('pin')}<span>${esc(addr)}</span></p>` : ''}
     <span class="status-pill ${c.status.cls}">${c.status.cls !== 'unknown' ? `<i class="dot dot-${c.status.cls === 'soon' ? 'open' : c.status.cls}"></i>` : icon('clock')}${esc(c.status.cls === 'unknown' && c.o ? t.hoursUnclear : c.status.text)}</span>
     <div class="actions">${actions.join('')}</div>
+    <p class="share-msg" id="shareMsg" role="status"></p>
     ${c.d ? `<div class="section"><h3>${t.description}</h3><p class="desc">${esc(c.d)}</p></div>` : ''}
     <div class="section"><h3>${t.hours}</h3>${hours}
       <details class="help-box"${c.o ? '' : ' data-primary'}>
@@ -454,6 +456,25 @@ function renderDetail(c) {
       helpBox.before(note);
     });
   }
+  // Obrázek na sdílení (příběh na Instagramu apod.); modul se načte až po kliknutí.
+  $('#btnStory').onclick = async (e) => {
+    const btn = /** @type {HTMLButtonElement} */ (e.currentTarget);
+    const msg = $('#shareMsg');
+    msg.classList.remove('failed');
+    msg.textContent = '';
+    btn.disabled = true;
+    try {
+      const { shareStory } = await import('./share-image.js');
+      const slug = (cafePath(c, c.city?.n, 'cs') || c.i).split('/').filter(Boolean).pop();
+      const res = await shareStory(c, state.cafes, kind, cityLabel(c.city), slug);
+      if (res === 'downloaded') msg.textContent = t.storyDownloaded;
+    } catch {
+      msg.classList.add('failed');
+      msg.textContent = t.storyFailed;
+    } finally {
+      btn.disabled = false;
+    }
+  };
   $('#btnShare').onclick = async (e) => {
     // Odkaz na tlačítko si podržet hned: po await už e.currentTarget je null.
     const btn = e.currentTarget;

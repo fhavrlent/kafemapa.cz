@@ -20,10 +20,12 @@ Na webu se změna objeví do druhého dne. Co přesně Kafemapa do OSM zapisuje,
 
 ## Jak to funguje
 
-Statický web bez backendu. Web ani build nemají žádné npm závislosti; TypeScript slouží jen ke kontrole typů JavaScriptu (typy v JSDoc komentářích, nic se nekompiluje).
+Statický web bez backendu. Web nemá žádné npm závislosti. Build má jedinou, `@resvg/resvg-js`, která kreslí obrázky náhledu odkazu; TypeScript slouží jen ke kontrole typů JavaScriptu (typy v JSDoc komentářích, nic se nekompiluje).
 
 - `scripts/fetch-data.mjs` stáhne data z Overpass a zapíše kompaktní `data/cafes.json` (každé místo se přiřadí k nejbližšímu městu, takže žebříčky jsou orientační). GitHub Action to dělá každé ráno a změněná data commitne.
 - `scripts/build.mjs` sestaví `_site/`: mapu, statické stránky měst a kaváren (kvůli vyhledávačům), anglickou verzi, přehled změn, Kavárenský index a sitemap. Na konci zkontroluje všechny interní odkazy.
+- `scripts/build-og.mjs` vykreslí obrázky náhledu odkazu (`og:image`, 1200×630) do `_site/og/`: jeden na kavárnu (jméno, adresa, tečky kaváren v okolí, bez českého textu, takže slouží oběma jazykům) a pro každé město česky i anglicky. Písma jsou statické řezy Fraunces a Inter v `scripts/og-fonts/`, převedené z `assets/fonts/`.
+- Tlačítko *Obrázek* v detailu kavárny nakreslí v prohlížeči obrázek ve formátu příběhu (1080×1920, `assets/share-image.js`): na mobilu ho nabídne ke sdílení, jinde ho stáhne.
 - V prohlížeči běží mapa (Leaflet) a parser `opening_hours`, který počítá „otevřeno teď“ podle času návštěvníka.
 
 ```
@@ -47,11 +49,12 @@ docs/osm-wiki/              text stránek na wiki OSM
 Potřebujete Node 22+ (doporučeně 24, viz `.node-version`).
 
 ```bash
+npm install     # @resvg/resvg-js pro build, TypeScript pro kontrolu typů
 npm run data    # stáhne data z OSM (1–3 minuty)
-npm run build   # sestaví _site/
+npm run build   # sestaví _site/ (asi půl minuty, většinu zaberou obrázky náhledu)
 npm run dev     # http://localhost:8080
 npm test
-npm run typecheck   # kontrola typů (po npm install)
+npm run typecheck   # kontrola typů
 ```
 
 - **Podkladová mapa:** pro dlaždice Mapy.com zkopírujte `assets/config.example.js` jako `assets/config.js` a doplňte vlastní klíč z [developer.mapy.com](https://developer.mapy.com/). Bez klíče se použijí dlaždice OSM. Podle podmínek Mapy.com musí být nad mapou jejich logo a dlaždice se nesmí ukládat, cachovat ani upravovat.

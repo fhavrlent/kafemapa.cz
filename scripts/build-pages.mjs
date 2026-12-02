@@ -13,6 +13,7 @@ const F = { WIFI: 1, OUTDOOR: 2, WHEELCHAIR: 4, VEGAN: 8, CHAIN: 16, VEGETARIAN:
 
 export { slugify } from '../assets/slug.js';
 import { slugify, cityNameIn } from '../assets/slug.js';
+import { cityOgPath } from './build-og.mjs';
 
 // /en/cities/<slug>/: anglické jméno, kde existuje (Prague), jinak stejný slug jako česky.
 export const cityEnSlug = (city) => (cityNameIn(city.n, 'en') !== city.n ? slugify(cityNameIn(city.n, 'en')) : city.slug);
@@ -64,6 +65,8 @@ ${hreflang}  <meta name="theme-color" content="#f6efe6" media="(prefers-color-sc
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
   <meta property="og:image" content="${SITE}${image}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:locale" content="${lang === 'en' ? 'en_GB' : 'cs_CZ'}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -212,6 +215,7 @@ function cityPage(city, ctx) {
       path,
       jsonLd: breadcrumbLd([['Kafemapa', '/'], ['Kavárny podle měst', '/kavarny/'], [city.n, path]]),
       alternates: { cs: path, en: `/en/cities/${cityEnSlug(city)}/` },
+      image: cityOgPath(city, 'cs'),
     }) +
     `
   <main class="page-main town-page">
