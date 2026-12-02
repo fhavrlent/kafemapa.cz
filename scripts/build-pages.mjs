@@ -58,7 +58,8 @@ export function head({ title, description, path, jsonLd, image = '/og-image.png'
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${SITE}${path}">
-${hreflang}  <meta name="theme-color" content="#f6efe6" media="(prefers-color-scheme: light)">
+${hreflang}  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6efe6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1b1411" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${SITE}${path}">
@@ -137,7 +138,7 @@ export const townBar = (links, t) => `<div class="town-bar">
       <nav class="town-bar-nav" aria-label="${t.label}">${links
         .map(([id, text, n]) => `<a href="#${id}">${text}${n ? ` <span class="town-bar-n">${n}</span>` : ''}</a>`)
         .join('')}</nav>
-      <input type="search" class="town-bar-search" data-search hidden placeholder="${t.search}" aria-label="${t.search}" autocomplete="off">
+      <input type="search" class="town-bar-search" data-search hidden placeholder="${t.search}" aria-label="${t.search}" autocomplete="off" enterkeyhint="search" spellcheck="false" autocorrect="off">
     </div>`;
 
 /** Odkaz na okolní město jako řádek jídelního lístku: název, tečky, počet a vzdálenost. */

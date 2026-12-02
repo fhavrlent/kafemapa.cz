@@ -51,3 +51,15 @@
   descent-override: 22.52%;
   line-gap-override: 0%;
 }
+
+/* Totéž pro nadpisy: Georgia upravená na rozměry Fraunces, aby nadpis po načtení písma neposkočil.
+   Hodnoty: Fraunces (ascent .978, descent .255, výchozí instance) a Georgia, size-adjust podle
+   průměrné šířky písmen v české větě. */
+@font-face {
+  font-family: 'Fraunces fallback';
+  src: local('Georgia');
+  size-adjust: 115.75%;
+  ascent-override: 84.49%;
+  descent-override: 22.03%;
+  line-gap-override: 0%;
+}

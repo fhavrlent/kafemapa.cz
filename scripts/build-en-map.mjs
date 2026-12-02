@@ -44,7 +44,8 @@ const PAIRS = [
   ['<span><i class="dot dot-open"></i>otevřeno</span>', '<span><i class="dot dot-open"></i>open</span>'],
   ['<span><i class="dot dot-closed"></i>zavřeno</span>', '<span><i class="dot dot-closed"></i>closed</span>'],
   ['<span><i class="dot dot-unknown"></i>neuvedeno</span>', '<span><i class="dot dot-unknown"></i>unknown</span>'],
-  ['<h2 id="rankTitle">Kavárenský žebříček</h2>', '<h2 id="rankTitle">Town ranking</h2>'],
+  ['<h1 id="rankTitle">Kavárenský žebříček</h1>', '<h1 id="rankTitle">Town ranking</h1>'],
+  ['role="tablist" aria-label="Seřadit města"', 'role="tablist" aria-label="Sort towns"'],
   ['data-tab="perCapita">Na 10 000 obyvatel</button>', 'data-tab="perCapita">Per 10,000 people</button>'],
   ['data-tab="total">Nejvíc kaváren</button>', 'data-tab="total">Most cafés</button>'],
   [
@@ -62,7 +63,7 @@ const BLOCKS = [
     /<dialog id="dlgAbout"[\s\S]*?<\/dialog>/,
     `<dialog id="dlgAbout" class="dialog menu-dialog" closedby="any" aria-labelledby="aboutTitle">
     <header>
-      <h2 id="aboutTitle">Menu</h2>
+      <h1 id="aboutTitle">Menu</h1>
       <button class="icon-btn" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button>
     </header>
     <nav class="menu-list" aria-label="More">

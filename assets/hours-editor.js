@@ -108,7 +108,8 @@ export async function mountHoursEditor(container, opts) {
       <li>${T.step3}</li>
     </ol>`;
   container.classList.add('he');
-  container.innerHTML = `
+  // Formulář: Enter v poli uloží, stejně jako tlačítko (to je type="submit").
+  container.innerHTML = `<form class="he-form">
     <p class="he-intro">${T.intro}</p>
     <div class="he-days">
       ${CZ_DAYS.map(
@@ -135,14 +136,15 @@ export async function mountHoursEditor(container, opts) {
         <label><input type="radio" name="he-src" value="survey" checked> ${T.srcSurvey}</label>
         <label><input type="radio" name="he-src" value="website"> ${T.srcWebsite}</label>
       </fieldset>
-      <button type="button" class="btn primary" data-save>${T.save}</button>
+      <button type="submit" class="btn primary" data-save>${T.save}</button>
       <p class="small muted he-who">${T.loginNote}</p>
       <p class="he-msg" role="status" aria-live="polite"></p>
     </div>
     <details class="he-manual"><summary>${T.manual}</summary>${manualSteps}</details>`
         : manualSteps
     }
-    <p class="small muted">${T.complex}</p>`;
+    <p class="small muted">${T.complex}</p>
+  </form>`;
 
   const rows = [...container.querySelectorAll('.he-day')];
   const value = container.querySelector('.he-value');
@@ -254,7 +256,9 @@ function wireSave(container, { osm, cafe, current, value, err, days, setDays }) 
     () => {}
   );
 
-  btn.addEventListener('click', async () => {
+  container.querySelector('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
     if (!err.hidden) return err.scrollIntoView({ block: 'nearest' });
     btn.disabled = true;
     try {
@@ -282,7 +286,7 @@ function wireSave(container, { osm, cafe, current, value, err, days, setDays }) 
       } catch {}
       msg.innerHTML = T.saved(res.url);
       container.querySelector('.he-source').hidden = true;
-      btn.hidden = true;
+      btn.hidden = true; // zůstává disabled: Enter v poli by jinak odeslal formulář podruhé
     } catch (e) {
       btn.disabled = false;
       msg.textContent = { popup: T.popup, closed: T.cancelled, denied: T.cancelled }[e.code] || (e.status === 409 || e.status === 412 ? T.conflict : e.status === 410 || e.status === 404 ? T.gone : T.failed);

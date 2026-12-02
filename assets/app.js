@@ -368,7 +368,7 @@ function renderDetail(c) {
   if (c.p) actions.push(`<a class="btn" href="tel:${esc(c.p.replace(/[^\d+]/g, ''))}">${icon('phone')}${t.call}</a>`);
   if (c.ig) actions.push(`<a class="btn" href="${esc(c.ig)}" target="_blank" rel="noopener">${icon('insta')}Instagram</a>`);
   if (c.fb) actions.push(`<a class="btn" href="${esc(c.fb)}" target="_blank" rel="noopener">${icon('fb')}Facebook</a>`);
-  actions.push(`<button class="btn" id="btnShare" aria-live="polite">${icon('share')}${t.share}</button>`);
+  actions.push(`<button type="button" class="btn" id="btnShare">${icon('share')}${t.share}</button>`);
   actions.push(`<button type="button" class="btn" id="btnStory">${icon('image')}${t.storyImage}</button>`);
 
   $('#detail').innerHTML = `
@@ -485,27 +485,34 @@ function renderDetail(c) {
       try { await navigator.share({ title: c.n, text: t.shareText(c.n), url }); } catch {}
       return;
     }
-    const label = btn.lastChild;
-    const original = label.textContent;
-    let ok = false;
+    // Výsledek hlásí odstavec s role="status" vedle tlačítka: změnu textu uvnitř tlačítka
+    // čtečky obrazovky spolehlivě nepřečtou. Je zároveň viditelnou zprávou.
+    const msg = $('#shareMsg');
+    clearTimeout(btn._reset);
+    msg.textContent = '';
+    msg.classList.remove('failed');
     try {
       await navigator.clipboard.writeText(url);
-      ok = true;
-    } catch {}
-    if (!ok) {
-      // Schránka nedostupná (např. bez HTTPS nebo bez oprávnění): nabídnout odkaz k ručnímu zkopírování.
-      prompt(t.copyManually, url);
+    } catch {
+      // Schránka nedostupná (např. bez oprávnění): ukázat odkaz k ručnímu zkopírování (klik ho celý označí).
+      msg.classList.add('failed');
+      msg.textContent = t.copyManually;
+      msg.append(Object.assign(document.createElement('span'), { className: 'share-url', textContent: url }));
       return;
     }
-    label.textContent = t.copied;
     btn.classList.add('done');
-    clearTimeout(btn._reset);
+    // VoiceOver stejnou zprávu podruhé po sobě nepřečte; nezlomitelná mezera ji odliší.
+    const text = shareAnnounced === t.copied ? t.copied + '\u00a0' : t.copied;
+    shareAnnounced = text;
+    requestAnimationFrame(() => (msg.textContent = text));
     btn._reset = setTimeout(() => {
-      label.textContent = original;
+      msg.textContent = '';
       btn.classList.remove('done');
     }, 2200);
   };
 }
+
+let shareAnnounced = '';
 
 /* ---------------- žebříček ---------------- */
 
@@ -723,16 +730,33 @@ $('#btnLocate').addEventListener('click', () => {
   );
 });
 
+// Záložky žebříčku (vzor WAI-ARIA tabs): šipky přepínají a výběr jde s fokusem, překreslení je okamžité.
+const rankTabs = /** @type {HTMLElement[]} */ ([...document.querySelectorAll('.tabs [role=tab]')]);
+/** @param {HTMLElement} tab @param {boolean} [focus] */
+function selectRankTab(tab, focus = false) {
+  for (const x of rankTabs) {
+    x.setAttribute('aria-selected', String(x === tab));
+    x.tabIndex = x === tab ? 0 : -1;
+  }
+  $('#rankPanel').setAttribute('aria-labelledby', tab.id);
+  renderRank(tab.dataset.tab);
+  if (focus) tab.focus();
+}
 $('#btnRank').addEventListener('click', () => {
-  renderRank('perCapita');
-  for (const t of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.tabs [role=tab]'))) t.setAttribute('aria-selected', String(t.dataset.tab === 'perCapita'));
+  selectRankTab(rankTabs[0]);
   $('#dlgRank').showModal();
 });
 document.querySelector('.tabs').addEventListener('click', (e) => {
-  const t = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('[role=tab]'));
-  if (!t) return;
-  for (const x of document.querySelectorAll('.tabs [role=tab]')) x.setAttribute('aria-selected', String(x === t));
-  renderRank(t.dataset.tab);
+  const tab = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('[role=tab]'));
+  if (tab) selectRankTab(tab);
+});
+/** @type {HTMLElement} */ (document.querySelector('.tabs')).addEventListener('keydown', (e) => {
+  const i = rankTabs.indexOf(/** @type {HTMLElement} */ (e.target));
+  const n = rankTabs.length;
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+  if (i < 0 || next === undefined) return;
+  e.preventDefault();
+  selectRankTab(rankTabs[next % n], true);
 });
 // Menu otevírá HTML samo (command="show-modal"), skript jen v prohlížečích bez Invoker Commands.
 if (!('commandForElement' in HTMLButtonElement.prototype)) {

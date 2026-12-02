@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://kafemapa.cz/en/">
   <link rel="alternate" hreflang="x-default" href="https://kafemapa.cz/">
   <meta name="seznam-wmt" content="itmNiIUkqX7YPNZ1CQG1q20o3knFlcca" />
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6efe6" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1b1411" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
@@ -86,11 +87,11 @@
       </header>
       <p class="tagline"><span id="tagline">Všechny kavárny v Česku na jedné mapě.</span> <a href="/kavarny/">Podle měst&nbsp;→</a> <a href="/en/" lang="en" hreflang="en" class="lang-link">English</a></p>
 
-      <div class="search">
+      <search class="search">
         <svg aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="q" type="search" placeholder="Hledat kavárnu nebo město…" autocomplete="off" aria-label="Hledat kavárnu nebo město">
-        <button class="clear" id="qClear" aria-label="Vymazat hledání" hidden><svg><use href="#i-x"/></svg></button>
-      </div>
+        <input id="q" type="search" placeholder="Hledat kavárnu nebo město…" autocomplete="off" aria-label="Hledat kavárnu nebo město" enterkeyhint="search" spellcheck="false" autocorrect="off">
+        <button type="button" class="clear" id="qClear" aria-label="Vymazat hledání" hidden><svg><use href="#i-x"/></svg></button>
+      </search>
 
       <div class="chips" id="chips" role="group" aria-label="Filtry">
         <button class="chip" data-filter="open" aria-pressed="false"><i class="dot dot-open"></i>Otevřeno teď</button>
@@ -135,21 +136,23 @@
 
   <dialog id="dlgRank" class="dialog" closedby="any" aria-labelledby="rankTitle">
     <header>
-      <h2 id="rankTitle">Kavárenský žebříček</h2>
+      <h1 id="rankTitle">Kavárenský žebříček</h1>
       <button class="icon-btn" data-close aria-label="Zavřít"><svg><use href="#i-x"/></svg></button>
     </header>
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="perCapita">Na 10 000 obyvatel</button>
-      <button role="tab" aria-selected="false" data-tab="total">Nejvíc kaváren</button>
+    <div class="tabs" role="tablist" aria-label="Seřadit města">
+      <button type="button" role="tab" id="tabPerCapita" aria-selected="true" data-tab="perCapita">Na 10 000 obyvatel</button>
+      <button type="button" role="tab" id="tabTotal" aria-selected="false" tabindex="-1" data-tab="total">Nejvíc kaváren</button>
     </div>
-    <p class="muted small" id="rankNote"></p>
-    <ol class="rank" id="rankList"></ol>
+    <div class="rank-panel" id="rankPanel" role="tabpanel" aria-labelledby="tabPerCapita">
+      <p class="muted small" id="rankNote"></p>
+      <ol class="rank" id="rankList"></ol>
+    </div>
     <p class="rank-more"><a href="/kavarensky-index/">Celý Kavárenský index: otevírací doby, řetězce a další čísla&nbsp;→</a></p>
   </dialog>
 
   <dialog id="dlgAbout" class="dialog menu-dialog" closedby="any" aria-labelledby="aboutTitle">
     <header>
-      <h2 id="aboutTitle">Menu</h2>
+      <h1 id="aboutTitle">Menu</h1>
       <button class="icon-btn" data-close aria-label="Zavřít"><svg><use href="#i-x"/></svg></button>
     </header>
     <nav class="menu-list" aria-label="Další části webu">

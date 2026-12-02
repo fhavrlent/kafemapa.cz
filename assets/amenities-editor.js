@@ -125,7 +125,7 @@ export async function mountAmenitiesEditor(container, { cafe, osmEditUrl }) {
   }
   const current = Object.fromEntries(FIELDS.map((f) => [f.id, f.read(tags)]));
 
-  container.innerHTML = `
+  container.innerHTML = `<form class="ae-form">
     <p class="he-intro">${T.intro}</p>
     <div class="ae-fields">
       ${FIELDS.map(
@@ -141,10 +141,11 @@ export async function mountAmenitiesEditor(container, { cafe, osmEditUrl }) {
         <label><input type="radio" name="ae-src" value="survey" checked> ${S.srcSurvey}</label>
         <label><input type="radio" name="ae-src" value="website"> ${S.srcWebsite}</label>
       </fieldset>
-      <button type="button" class="btn primary" data-save>${S.save}</button>
+      <button type="submit" class="btn primary" data-save>${S.save}</button>
       <p class="small muted he-who">${S.loginNote}</p>
       <p class="he-msg" role="status" aria-live="polite"></p>
-    </div>`;
+    </div>
+  </form>`;
 
   const btn = /** @type {HTMLButtonElement} */ (container.querySelector('[data-save]'));
   const msg = /** @type {HTMLElement} */ (container.querySelector('.he-msg'));
@@ -195,7 +196,9 @@ export async function mountAmenitiesEditor(container, { cafe, osmEditUrl }) {
     return out;
   };
 
-  btn.addEventListener('click', async () => {
+  /** @type {HTMLFormElement} */ (container.querySelector('form')).addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (btn.disabled) return;
     if (!Object.keys(changes(tags)).length) return void (msg.textContent = T.nothing);
     btn.disabled = true;
     const source = /** @type {'survey' | 'website'} */ (input('[name=ae-src]:checked')?.value);
@@ -227,7 +230,7 @@ export async function mountAmenitiesEditor(container, { cafe, osmEditUrl }) {
       tags = { ...fresh, ...delta };
       msg.innerHTML = T.saved(res.url);
       /** @type {HTMLElement} */ (container.querySelector('.he-source')).hidden = true;
-      btn.hidden = true;
+      btn.hidden = true; // zůstává disabled: Enter by jinak odeslal formulář podruhé
     } catch (e) {
       btn.disabled = false;
       msg.textContent = { popup: S.popup, closed: S.cancelled, denied: S.cancelled }[e.code] || (e.status === 409 || e.status === 412 ? S.conflict : e.status === 410 || e.status === 404 ? T.gone : S.failed);
