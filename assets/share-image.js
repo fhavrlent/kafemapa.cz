@@ -2,7 +2,7 @@
 // dnešní otevírací doba a mapka okolí. Kreslí ho prohlížeč do canvasu, nic se neposílá na server.
 // Načítá se až po kliknutí na tlačítko „Obrázek“ (assets/app.js).
 
-import { fmtMin } from './hours.js';
+import { fmtMin, timesOn, pragueNow } from './hours.js';
 import { t } from './i18n.js';
 
 const W = 1080;
@@ -13,7 +13,7 @@ const DISPLAY = "'Fraunces', Georgia, serif";
 const TEXT = "'Inter', system-ui, sans-serif";
 
 /**
- * @typedef {{ i: string, n: string, a?: string, y: number, x: number, week?: number[][][] | null, city?: { n: string } | null }} Cafe
+ * @typedef {{ i: string, n: string, a?: string, y: number, x: number, week?: import('./hours.js').Week | null, city?: { n: string } | null }} Cafe
  */
 
 /**
@@ -71,7 +71,7 @@ function drawLogo(ctx, x, y, s) {
 /** Dnešní otevírací doba jako text, nebo null, když ji neznáme. @param {Cafe} c */
 function today(c) {
   if (!c.week) return null;
-  const iv = c.week[(new Date().getDay() + 6) % 7];
+  const iv = timesOn(c.week, pragueNow());
   if (!iv.length) return t.storyClosedToday;
   return t.storyToday(iv.map(([a, b]) => (a === 0 && b >= 1440 ? t.nonstop : `${fmtMin(a)}–${fmtMin(b)}`)).join(', '));
 }

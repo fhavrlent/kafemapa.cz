@@ -1,4 +1,4 @@
-import { parseHours, statusLabel, fmtMin, formatWeek, humanizeHours } from './hours.js';
+import { parseHours, statusLabel, fmtMin, formatWeek, humanizeHours, exceptionRows, unlistedHoliday, pragueNow } from './hours.js';
 import { cafePath, cityNameIn, mapySearchUrl } from './slug.js';
 import { LANG, t, pluralIn, numIn } from './i18n.js';
 import { addBasemap } from './basemap.js';
@@ -117,7 +117,7 @@ async function load() {
   const data = await res.json();
   state.cities = data.cities;
   state.meta = data;
-  const now = new Date();
+  const now = pragueNow();
   for (const c of data.cafes) {
     c.f ||= 0;
     c.city = c.c != null ? data.cities[c.c] : null;
@@ -143,7 +143,7 @@ async function load() {
 }
 
 function refreshStatuses() {
-  const now = new Date();
+  const now = pragueNow();
   let changed = false;
   for (const c of state.cafes) {
     if (now.getDate() !== c._parsedDay && c.o) {
@@ -174,6 +174,7 @@ function matches(c) {
     if (f.has('wheelchair') && !(c.f & F.WHEELCHAIR)) return false;
     if (f.has('veg') && !(c.f & (F.VEGAN | F.VEGETARIAN))) return false;
     if (f.has('beans') && !(c.k || c.r)) return false;
+    if (f.has('nohours') && c.o) return false;
   }
   if (state.q) {
     for (const term of state.q.split(' ')) if (term && !c.search.includes(term)) return false;
@@ -230,8 +231,12 @@ function renderList() {
   items = items.toSorted((a, b) => (state.me || state.q ? 0 : rank[a.status.cls] - rank[b.status.cls]) || chain(a) - chain(b) || a._d - b._d);
   $('#count').textContent = label;
 
+  // Režim „Chybí otevírací doba“: mapa míst, kde můžete pomoct, s výzvou nad seznamem.
+  const noHours = state.filters.has('nohours') && !state.q;
   if (!items.length) {
-    list.innerHTML = `<li class="empty"><strong>${t.nothingHere}</strong>${state.q || state.filters.size ? t.tryFilters : t.tryMove}</li>`;
+    list.innerHTML = noHours && state.filters.size === 1
+      ? `<li class="empty">${t.noHoursDone}</li>`
+      : `<li class="empty"><strong>${t.nothingHere}</strong>${state.q || state.filters.size ? t.tryFilters : t.tryMove}</li>`;
     return;
   }
 
@@ -254,8 +259,14 @@ function renderList() {
   if (items.length > LIST_LIMIT) {
     html.push(`<li class="more">${t.more(fmtNum(items.length - LIST_LIMIT))}</li>`);
   }
+  // Upoutávka až za prvními výsledky, ať neodsouvá to, co člověk hledá.
+  promoBox ??= $('#promo');
+  if (promoBox && !promoBox.hidden) html.splice(Math.min(3, html.length), 0, '<li class="promo-slot"></li>');
+  if (noHours) html.unshift(`<li class="nohours-hint">${t.noHoursHint(`${fmtNum(items.length)} ${plural(items.length, t.places)}`)}</li>`);
   list.innerHTML = html.join('');
+  list.querySelector('.promo-slot')?.append(promoBox);
 }
+let promoBox;
 
 /* ---------------- detail ---------------- */
 
@@ -334,7 +345,9 @@ function osmUrl(c, edit) {
 function renderDetail(c) {
   const kind = c.k ? (c.r ? t.roaster : t.coffeeShop) : c.r ? t.cafeRoaster : t.cafe;
   const addr = [c.a, c.a && c.city && c.a.includes(c.city.n) ? null : cityLabel(c.city)].filter(Boolean).join(', ');
-  const today = dayIndex(new Date());
+  const now = pragueNow();
+  const today = dayIndex(now);
+  const holiday = unlistedHoliday(c.week, now);
 
   let hours = '';
   if (c.week) {
@@ -342,8 +355,8 @@ function renderDetail(c) {
       const iv = c.week[i];
       const txt = !iv.length ? t.closed : iv.map(([a, b]) => (a === 0 && b >= 1440 ? t.nonstop : `${fmtMin(a)}–${fmtMin(b)}`)).join(', ');
       return `<tr class="${i === today ? 'today' : ''}"><td>${d}</td><td>${txt}</td></tr>`;
-    }).join('')}</tbody></table>
-    <p class="muted small">${t.noHolidays}</p>`;
+    }).join('')}${exceptionRows(c.week, LANG).map(([d, txt]) => `<tr class="exception"><td>${esc(d)}</td><td>${esc(txt)}</td></tr>`).join('')}</tbody></table>
+    ${holiday ? `<p class="small holiday-note">${esc(t.holidayToday(holiday))}</p>` : c.week.ph ? '' : `<p class="muted small">${t.noHolidays}</p>`}`;
   } else if (c.o) {
     hours = `<div class="hours-raw">${humanizeHours(c.o, LANG).map((l) => `<p>${esc(l)}</p>`).join('')}</div><p class="muted small">${t.hoursRawNote}</p>`;
   } else {
@@ -428,6 +441,8 @@ function renderDetail(c) {
     const { mountHoursEditor } = await import('./hours-editor.js');
     mountHoursEditor(host, { osmEditUrl: osmUrl(c, true), current: c.o, cafe: c });
   });
+  // Z mapy chybějících údajů rovnou na formulář.
+  if (!c.o && state.filters.has('nohours')) helpBox.open = true;
   // Návrat z přihlášení do OSM přesměrováním: rozbalit formulář (obnoví si vyplněné časy).
   try {
     const r = JSON.parse(sessionStorage.getItem('kafemapa:osm-resume') || 'null');
@@ -543,6 +558,13 @@ function renderRank(tab) {
 // Odkaz ze stránky města: /?mesto=brno (anglicky /en/?city=prague)
 async function openCityFromQuery() {
   const q = new URLSearchParams(location.search);
+  // ?chybi (z /doplnit/): zapnout filtr „Chybí otevírací doba“
+  if (q.has('chybi') || q.has('missing')) {
+    state.filters.add('nohours');
+    $('#chips [data-filter="nohours"]')?.setAttribute('aria-pressed', 'true');
+    updateFilterCount();
+    applyFilters();
+  }
   const slug = q.get('mesto') || q.get('city');
   if (!slug) return;
   try {
@@ -564,6 +586,14 @@ function goToCity(idx) {
   if (isMobile()) setSheet('half');
 }
 
+// Počet zapnutých filtrů na tlačítku „Filtry“ (mobil), „Otevřeno teď“ je vidět samo.
+function updateFilterCount() {
+  const n = [...state.filters].filter((f) => f !== 'open').length;
+  const el = $('#filterCount');
+  el.hidden = !n;
+  el.textContent = String(n);
+}
+
 /* ---------------- mobilní spodní list ---------------- */
 
 const SHEET = ['collapsed', 'half', 'expanded'];
@@ -582,10 +612,12 @@ const sheetState = () => SHEET.find((s) => document.body.classList.contains('she
   let startY = 0;
   let startH = 0;
   let moved = false;
+  let dragged = false; // po tažení prohlížeč pošle ještě click, ten přeskočíme
   handle.addEventListener('pointerdown', (e) => {
     startY = e.clientY;
     startH = $('#panel').getBoundingClientRect().height;
     moved = false;
+    dragged = false;
     handle.setPointerCapture(e.pointerId);
     document.body.classList.add('sheet-dragging');
   });
@@ -596,14 +628,23 @@ const sheetState = () => SHEET.find((s) => document.body.classList.contains('she
     const h = Math.max(120, Math.min(innerHeight * 0.92, startH + dy));
     document.body.style.setProperty('--sheet-h', h + 'px');
   });
-  handle.addEventListener('pointerup', (e) => {
+  handle.addEventListener('pointerup', () => {
     document.body.classList.remove('sheet-dragging');
-    if (!moved) {
-      setSheet(sheetState() === 'expanded' ? 'half' : 'expanded');
-      return;
-    }
+    dragged = moved;
+    if (!moved) return; // ťuknutí vyřídí click (funguje i Enter a mezerník)
     const h = $('#panel').getBoundingClientRect().height / innerHeight;
     setSheet(h > 0.67 ? 'expanded' : h > 0.32 ? 'half' : 'collapsed');
+  });
+  handle.addEventListener('pointercancel', () => {
+    document.body.classList.remove('sheet-dragging');
+    document.body.style.removeProperty('--sheet-h');
+  });
+  handle.addEventListener('click', () => {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    setSheet(sheetState() === 'expanded' ? 'half' : 'expanded');
   });
 })();
 
@@ -643,10 +684,16 @@ $('#qClear').addEventListener('click', () => {
 $('#chips').addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');
   if (!chip) return;
+  if (chip.id === 'btnFilters') {
+    const open = $('#chips').classList.toggle('expanded');
+    chip.setAttribute('aria-expanded', String(open));
+    return;
+  }
   const f = chip.dataset.filter;
   const on = !state.filters.has(f);
   on ? state.filters.add(f) : state.filters.delete(f);
   chip.setAttribute('aria-pressed', String(on));
+  updateFilterCount();
   if (state.selected) closeDetail();
   applyFilters();
 });

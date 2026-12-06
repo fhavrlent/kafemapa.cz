@@ -132,12 +132,12 @@ function townPage(p, ctx) {
       <ol class="cafes">
     ${sorted.map((c) => cafeItem(c, data)).join('\n    ')}
       </ol>
-      <p class="muted small">Opening hours come from OpenStreetMap and do not include public holidays or exceptions. Please check before you go.</p>
+      <p class="muted small">Opening hours come from OpenStreetMap. Public holidays and exceptions are included only where they are recorded in OSM; please check before you go.</p>
     </section>
 
     ${missing.length ? `<section id="missing" aria-labelledby="missing-h">
       <h2 id="missing-h">Opening hours missing (${num(missing.length)})</h2>
-      <p>Nobody has added opening hours for these places yet. Know some of them? You can add them in a minute on the café's page. <a href="/en/help/">How to help</a></p>
+      <p>Nobody has added opening hours for these places yet. Know some of them? You can add them in a minute on the café's page. <a href="/en/?missing&amp;city=${cityEnSlug(city)}">Show them on the map</a> · <a href="/en/help/">How to help</a></p>
       <details class="missing-list">
         <summary>Show ${num(missing.length)} ${pl(missing.length, 'place', 'places')}</summary>
         <ul class="city-links">
@@ -216,9 +216,9 @@ function helpPage(pages, data) {
     <section>
       <h2>How to help</h2>
       <ol class="steps">
-        <li><strong>Find the café</strong> on the <a href="/en/">map</a> or in a town list below.</li>
+        <li><strong>Find the café</strong> on the <a href="/en/?missing">map of places without opening hours</a> or in a town list below.</li>
         <li><strong>Open “Know the opening hours?”</strong> and fill in the times per day. Kafemapa turns them into the correct OpenStreetMap format.</li>
-        <li><strong>Paste the value in the OSM editor and save.</strong> A free account on openstreetmap.org is all you need. The change shows up on Kafemapa by the next day.</li>
+        <li><strong>Log in with OpenStreetMap and save.</strong> A free account on openstreetmap.org is all you need; the edit is saved straight from Kafemapa under your name. It shows up on Kafemapa by the next day.</li>
       </ol>
       <aside class="cta">
         <h3>The one rule</h3>

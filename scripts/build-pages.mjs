@@ -255,7 +255,7 @@ function cityPage(city, ctx) {
       <ol class="cafes">
     ${sorted.map(cafeItem).join('\n    ')}
       </ol>
-      <p class="muted small">Otevírací doby jsou z OpenStreetMap a nezohledňují svátky ani výjimky. Před cestou je raději ověřte.</p>
+      <p class="muted small">Otevírací doby jsou z OpenStreetMap. Svátky a výjimky zohledňujeme jen tam, kde jsou v OSM zapsané, před cestou je raději ověřte.</p>
     </section>
 
     ${(() => {
@@ -263,7 +263,7 @@ function cityPage(city, ctx) {
       if (!missing.length) return '';
       return `<section id="chybi" aria-labelledby="missing-h">
       <h2 id="missing-h">Chybí otevírací doba (${num(missing.length)})</h2>
-      <p>U těchto míst zatím otevírací dobu nikdo nezapsal. Znáte některé? Na jejich stránce ji doplníte za minutu. <a href="/doplnit/">Jak pomoct</a></p>
+      <p>U těchto míst zatím otevírací dobu nikdo nezapsal. Znáte některé? Na jejich stránce ji doplníte za minutu. <a href="/?chybi&amp;mesto=${city.slug}">Ukázat je na mapě</a> · <a href="/doplnit/">Jak pomoct</a></p>
       <details class="missing-list">
         <summary>Zobrazit ${num(missing.length)} ${plural(missing.length, ['místo', 'místa', 'míst'])}</summary>
         <ul class="city-links">
@@ -318,9 +318,9 @@ function contributePage(pages, data) {
     <section>
       <h2>Jak na to</h2>
       <ol class="steps">
-        <li><strong>Najděte kavárnu</strong> na <a href="/">mapě</a> nebo v seznamu města níže.</li>
+        <li><strong>Najděte kavárnu</strong> na <a href="/?chybi">mapě míst bez otevírací doby</a> nebo v seznamu města níže.</li>
         <li><strong>Otevřete „Znáte otevírací dobu?“</strong> a vyplňte časy po dnech. Kafemapa z nich složí správný zápis pro OpenStreetMap.</li>
-        <li><strong>Vložte ho v editoru OSM a uložte.</strong> Stačí bezplatný účet na openstreetmap.org. Změna se na Kafemapě objeví do druhého dne.</li>
+        <li><strong>Přihlaste se účtem OpenStreetMap a uložte.</strong> Stačí bezplatný účet na openstreetmap.org, úprava se uloží přímo z Kafemapy pod vaším jménem. Na Kafemapě se objeví do druhého dne.</li>
       </ol>
       <aside class="cta">
         <h3>Jediné pravidlo</h3>

@@ -4,7 +4,7 @@
 
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseHours, formatWeek, humanizeHours } from '../assets/hours.js';
+import { parseHours, formatWeek, humanizeHours, exceptionRows } from '../assets/hours.js';
 import { cafePath, cityNameIn, mapySearchUrl } from '../assets/slug.js';
 import { head, foot, esc, breadcrumbLd, SITE, cityEnSlug } from './build-pages.mjs';
 import { cafeOgPath } from './build-og.mjs';
@@ -38,7 +38,7 @@ const T = {
     descLinks: (l) => `Odkaz na ${l.join(' a ')}.`, linkNames: { w: 'web', ig: 'Instagram', fb: 'Facebook' },
     crumbs: 'Drobečková navigace', navigate: 'Navigovat', onMap: 'Na mapě', web: 'Web', mapHome: '/', mapy: 'Fotky a recenze na Mapy.com', minimap: (n) => `Mapa: ${n} a kavárny v okolí`,
     rawNote: 'Takhle je otevírací doba zapsaná v OpenStreetMap, celou ji neumíme přečíst.',
-    closed: 'zavřeno', nonstop: 'nonstop', holidays: 'Svátky a výjimky nezohledňujeme. Před cestou je raději ověřte.',
+    closed: 'zavřeno', nonstop: 'nonstop', holidays: 'Svátky podnik v OpenStreetMap zapsané nemá, ve svátek může mít jinak. Před cestou je raději ověřte.',
     fix: 'Nesedí otevírací doba? Opravte ji', add: 'Znáte otevírací dobu? Pomozte ji doplnit', missing: 'Otevírací doba zatím v OpenStreetMap chybí.',
     description: '<h2>Popis</h2><p>', hours: 'Otevírací doba', amenities: 'Vybavení', noFeats: 'Zatím o vybavení nic nevíme.', fixFeats: 'Nesedí vybavení? Opravte ho', addFeats: 'Víte, jestli tu mají Wi‑Fi nebo zahrádku? Doplňte to', nearby: 'Další kavárny v okolí', all: (town) => `Všechny kavárny: ${town}`,
     report: 'Zavřeno nebo je tu chyba? Nahlaste to',
@@ -56,7 +56,7 @@ const T = {
     descLinks: (l) => `Links to ${l.join(' and ')}.`, linkNames: { w: 'the website', ig: 'Instagram', fb: 'Facebook' },
     crumbs: 'Breadcrumb', navigate: 'Directions', onMap: 'On the map', web: 'Website', mapHome: '/en/', mapy: 'Photos & reviews on Mapy.com', minimap: (n) => `Map: ${n} and cafés nearby`,
     rawNote: 'This is how the opening hours are written in OpenStreetMap; we can’t read all of it.',
-    closed: 'closed', nonstop: 'open 24/7', holidays: 'Public holidays and exceptions are not included. Please check before you go.',
+    closed: 'closed', nonstop: 'open 24/7', holidays: 'Public holidays aren’t listed in OpenStreetMap for this place; hours may differ on holidays. Please check before you go.',
     fix: 'Hours wrong? Fix them', add: 'Know the opening hours? Add them', missing: 'Opening hours are not in OpenStreetMap yet.',
     description: '<h2>Description <span class="muted small">(in Czech)</span></h2><p lang="cs">', hours: 'Opening hours', amenities: 'Amenities', noFeats: 'We don\'t know anything about the amenities yet.', fixFeats: 'Amenities wrong? Fix them', addFeats: 'Know if they have Wi‑Fi or outdoor seating? Add it', nearby: 'Other cafés nearby', all: (town) => `All cafés in ${town}`,
     report: 'Closed or something wrong? Report it',
@@ -157,9 +157,9 @@ function cafePage(c, ctx, lang = 'cs') {
             const iv = week[i];
             const txt = !iv.length ? L.closed : iv.map(([a, b]) => (a === 0 && b >= 1440 ? L.nonstop : `${fmtMin(a)}–${fmtMin(b)}`)).join(', ');
             return `<tr data-day="${i}"><th scope="row">${d}</th><td>${txt}</td></tr>`;
-          }).join('')}</tbody>
+          }).join('')}${exceptionRows(week, lang).map(([d, txt]) => `<tr class="exception"><th scope="row">${esc(d)}</th><td>${esc(txt)}</td></tr>`).join('')}</tbody>
         </table>
-        <p class="small muted">${L.holidays}</p>
+        ${week.ph ? '' : `<p class="small muted">${L.holidays}</p>`}
         ${helpBox(c, L.fix)}`;
   } else if (c.o) {
     hours = `<div class="cafe-hours raw">${humanizeHours(c.o, lang).map((l) => `<p>${esc(l)}</p>`).join('')}</div>

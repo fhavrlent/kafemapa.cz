@@ -95,12 +95,14 @@
 
       <div class="chips" id="chips" role="group" aria-label="Filtry">
         <button class="chip" data-filter="open" aria-pressed="false"><i class="dot dot-open"></i>Otevřeno teď</button>
+        <button type="button" class="chip chip-more" id="btnFilters" aria-expanded="false" aria-controls="chips">Filtry<span class="chip-count" id="filterCount" hidden></span></button>
         <button class="chip" data-filter="indie" aria-pressed="false">Nezávislé</button>
         <button class="chip" data-filter="outdoor" aria-pressed="false">Zahrádka</button>
         <button class="chip" data-filter="wifi" aria-pressed="false">Wi‑Fi</button>
         <button class="chip" data-filter="wheelchair" aria-pressed="false">Bezbariérové</button>
         <button class="chip" data-filter="veg" aria-pressed="false">Vegan</button>
         <button class="chip" data-filter="beans" aria-pressed="false">Pražírny a zrnka</button>
+        <button class="chip" data-filter="nohours" aria-pressed="false"><i class="dot dot-unknown"></i>Chybí otevírací doba</button>
       </div>
 
       <div class="list-head">
@@ -129,7 +131,7 @@
       <div class="legend" aria-hidden="true">
         <span><i class="dot dot-open"></i>otevřeno</span>
         <span><i class="dot dot-closed"></i>zavřeno</span>
-        <span><i class="dot dot-unknown"></i>neuvedeno</span>
+        <span><i class="dot dot-unknown"></i>nevíme</span>
       </div>
     </main>
   </div>

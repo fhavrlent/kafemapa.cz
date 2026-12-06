@@ -1,5 +1,5 @@
 // Statické stránky měst: živý stav „otevřeno / zavřeno“ a filtry nad vygenerovaným seznamem.
-import { parseHours, statusLabel, formatWeek } from './hours.js';
+import { parseHours, statusLabel, formatWeek, pragueNow } from './hours.js';
 import { LANG, t, pluralIn } from './i18n.js';
 
 const F = { WIFI: 1, OUTDOOR: 2, CHAIN: 16 };
@@ -13,10 +13,10 @@ const haystack = new Map(
 );
 
 function refresh() {
-  const now = new Date();
+  const now = pragueNow();
   for (const el of items) {
     const s = el.dataset.o ? statusLabel(parseHours(el.dataset.o, now), now, LANG) : null;
-    el.dataset.open = s && s.cls !== 'closed' ? '1' : '';
+    el.dataset.open = s && (s.cls === 'open' || s.cls === 'soon') ? '1' : '';
     const out = /** @type {HTMLElement} */ (el.querySelector('[data-status]'));
     out.className = `status ${s ? s.cls : 'unknown'}`;
     out.textContent = s ? s.text.replace(' · otevře ', ', otevře ').replace(' · opens ', ', opens ') : '';

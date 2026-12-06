@@ -12,9 +12,8 @@
 
 export const LIVE = location.hostname === 'kafemapa.cz' || location.hostname === 'www.kafemapa.cz';
 
-// Vypínač přímého ukládání. Na produkci zatím vypnuto: před spuštěním oznámit české komunitě OSM
-// (fórum community.openstreetmap.org), ať o úpravách s #kafemapa ví. Lokálně (testovací server) zapnuto.
-export const OSM_SAVE = !LIVE;
+// Vypínač přímého ukládání (na produkci do skutečného OSM, lokálně na testovací server).
+export const OSM_SAVE = true;
 export const API = LIVE ? 'https://api.openstreetmap.org' : 'https://master.apis.dev.openstreetmap.org';
 export const WEB = LIVE ? 'https://www.openstreetmap.org' : 'https://master.apis.dev.openstreetmap.org';
 // Client ID aplikací registrovaných na openstreetmap.org a na testovacím serveru (nejsou tajné).
