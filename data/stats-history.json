@@ -334,5 +334,12 @@
   "withHours": 2645,
   "withAddress": 1692,
   "withWebsite": 1556
+ },
+ {
+  "date": "2026-12-08",
+  "places": 4109,
+  "withHours": 2647,
+  "withAddress": 1694,
+  "withWebsite": 1558
  }
 ]
